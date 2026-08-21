@@ -15,9 +15,12 @@ export const createDecision = async (data) => {
             requiredExpertise: [],
         },
 
+        memory: [],
+
         scenarios: [],
         evaluation: null,
         finalInsight: null,
+        challenge: null,
     };
 
     const result = await compiledDecisionGraph.invoke(initialState);
@@ -34,18 +37,21 @@ export const createDecision = async (data) => {
         scenarios: result.scenarios,
         evaluation: result.evaluation,
         finalInsight: result.finalInsight,
+        challenge: result.challenge,
 
         status: "completed",
     });
 
     return decision;
 };
+
 export const getDecisions = async () => {
     const decisions = await Decision.find()
         .sort({ createdAt: -1 });
 
     return decisions;
 };
+
 export const getDecisionById = async (id) => {
     const decision = await Decision.findById(id);
 

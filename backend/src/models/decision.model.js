@@ -79,6 +79,32 @@ const decisionSchema = new mongoose.Schema(
                 default: [],
             },
         },
+        challenge: {
+    counterArguments: {
+        type: [String],
+        default: [],
+    },
+    weakAssumptions: {
+        type: [String],
+        default: [],
+    },
+    overlookedRisks: {
+        type: [String],
+        default: [],
+    },
+    whatWouldChangeRecommendation: {
+        type: [String],
+        default: [],
+    },
+    verdict: {
+        type: String,
+        enum: [
+            "recommendation_holds",
+            "recommendation_needs_reconsideration",
+        ],
+        default: "recommendation_holds",
+    },
+},
 
         status: {
             type: String,

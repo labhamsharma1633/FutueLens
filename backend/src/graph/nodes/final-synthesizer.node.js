@@ -32,6 +32,15 @@ ${state.decision.goals.join(", ")}
 
 Constraints:
 ${state.decision.constraints.join(", ")}
+Previous decisions:
+${(state.memory ?? [])
+    .map(
+        (decision, index) =>
+            `${index + 1}. Decision: ${decision.input}
+Recommendation: ${decision.finalInsight?.recommendation ?? "No recommendation recorded"}
+Reasoning: ${decision.finalInsight?.reasoning ?? "No reasoning recorded"}`
+    )
+    .join("\n\n") || "No previous decisions available"}
 
 Scenarios:
 ${state.scenarios
@@ -52,6 +61,11 @@ Feasibility: ${evaluation.feasibility}/10
 Reasoning: ${evaluation.reasoning}`
     )
     .join("\n\n")}
+Previous decisions are historical context only.
+Use them when they are relevant to the current decision.
+Do not blindly repeat previous recommendations.
+Do not assume the current situation is the same as a previous decision.
+If previous decisions are not relevant, ignore them.
 
 Provide:
 

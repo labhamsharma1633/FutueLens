@@ -1,0 +1,32 @@
+warning: in the working copy of 'backend/package-lock.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/index.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/package-lock.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/App.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/App.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/index.css', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/main.jsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/vite.config.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package-lock.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+ backend/package-lock.json                         |   27 [32m+[m
+ backend/package.json                              |    1 [32m+[m
+ backend/src/app.js                                |   17 [32m+[m[31m-[m
+ backend/src/graph/decision.graph.js               |   18 [32m+[m[31m-[m
+ backend/src/graph/nodes/final-synthesizer.node.js |   14 [32m+[m
+ backend/src/graph/state.js                        |   15 [32m+[m
+ backend/src/models/decision.model.js              |   26 [32m+[m
+ backend/src/services/decision.service.js          |    6 [32m+[m
+ backend/tests/decision-graph.test.js              |   22 [32m+[m[31m-[m
+ frontend/index.html                               |    2 [32m+[m[31m-[m
+ frontend/package-lock.json                        |  371 [32m++++[m[31m-[m
+ frontend/package.json                             |    4 [32m+[m[31m-[m
+ frontend/src/App.css                              |  186 [32m+[m[31m--[m
+ frontend/src/App.jsx                              |  138 [32m+[m[31m-[m
+ frontend/src/index.css                            | 1527 [32m+++++++++++++++++++[m[31m--[m
+ frontend/src/main.jsx                             |    7 [32m+[m[31m-[m
+ frontend/vite.config.js                           |   22 [32m+[m[31m-[m
+ package-lock.json                                 |   38 [32m+[m
+ package.json                                      |    3 [32m+[m
+ 19 files changed, 2048 insertions(+), 396 deletions(-)
