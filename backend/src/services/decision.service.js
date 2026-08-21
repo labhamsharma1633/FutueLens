@@ -40,3 +40,14 @@ export const createDecision = async (data) => {
 
     return decision;
 };
+export const getDecisions = async () => {
+    const decisions = await Decision.find()
+        .sort({ createdAt: -1 });
+
+    return decisions;
+};
+export const getDecisionById = async (id) => {
+    const decision = await Decision.findById(id);
+
+    return decision;
+};
