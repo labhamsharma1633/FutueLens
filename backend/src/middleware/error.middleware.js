@@ -1,3 +1,5 @@
+import { ZodError } from "zod";
+
 export const notFoundHandler = (req, res) => {
     res.status(404).json({
         success: false,
@@ -8,14 +10,25 @@ export const notFoundHandler = (req, res) => {
     });
 };
 
-export const errorHandler = (err, req, res, next) => {
-    console.error(err);
+export const errorHandler = (error, req, res, next) => {
+    if (error instanceof ZodError) {
+        return res.status(400).json({
+            success: false,
+            error: {
+                code: "VALIDATION_ERROR",
+                message: "Invalid request data",
+                details: error.issues,
+            },
+        });
+    }
 
-    res.status(err.statusCode || 500).json({
+    console.error(error);
+
+    return res.status(500).json({
         success: false,
         error: {
-            code: err.code || "INTERNAL_SERVER_ERROR",
-            message: err.message || "Something went wrong",
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Something went wrong",
         },
     });
 };

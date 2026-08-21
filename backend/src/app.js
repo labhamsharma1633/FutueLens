@@ -1,5 +1,6 @@
 import express from "express";
 import healthRouter from "./routes/health.routes.js";
+import decisionRouter from "./routes/decision.routes.js";
 import {
     notFoundHandler,
     errorHandler,
@@ -8,6 +9,7 @@ const app = express();
 
 app.use(express.json());
 app.use("/api/v1", healthRouter);
+app.use("/api/v1/decisions", decisionRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
