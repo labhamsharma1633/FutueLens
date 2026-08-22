@@ -1,39 +1,70 @@
 import ScoreBar from './ScoreBar.jsx'
+import Badge from '../ui/Badge.jsx'
+import { computeScenarioRobustness } from '../../utils/scoring.js'
 
-export default function ScenarioCard({ scenario, evaluation, isStrongest }) {
+export default function ScenarioCard({ scenario, evaluation, isStrongest, index = 0 }) {
+  const robustness = evaluation ? computeScenarioRobustness(evaluation) : null
+
   return (
     <article
-      className="card"
-      style={{
-        position: 'relative',
-        borderColor: isStrongest ? 'var(--border-accent)' : 'var(--border)',
-        boxShadow: isStrongest ? '0 0 0 1px var(--border-accent), var(--shadow-md)' : 'none',
-      }}
+      className={`scenario-branch-card ${isStrongest ? 'scenario-branch-strongest' : ''}`}
     >
-      {isStrongest && (
-        <span
-          aria-label="Strongest scenario"
-          className="badge badge-accent"
-          style={{ position: 'absolute', top: 14, right: 14 }}
-        >
-          Strongest
-        </span>
-      )}
-      <h3 style={{ fontSize: 16, marginBottom: 6 }}>{scenario?.title || 'Scenario'}</h3>
+      {/* Header */}
+      <div className="scenario-card-top">
+        <div className="row row-gap-2">
+          <span className="scenario-index">Option {String.fromCharCode(65 + index)}</span>
+          {isStrongest && (
+            <Badge tone="accent" size="sm" pulse>
+              ★ Strongest Option
+            </Badge>
+          )}
+        </div>
+        {robustness !== null && (
+          <div className="scenario-robustness-badge">
+            <span className="text-muted" style={{ fontSize: 11 }}>Fit</span>
+            <span className="scenario-robustness-num">{robustness}%</span>
+          </div>
+        )}
+      </div>
+
+      <h3 className="scenario-title">{scenario?.title || 'Scenario Option'}</h3>
+
       {scenario?.description && (
-        <p className="dim" style={{ fontSize: 13 }}>{scenario.description}</p>
+        <p className="scenario-desc">{scenario.description}</p>
       )}
+
       {evaluation ? (
-        <div className="stack-3" style={{ marginTop: 16 }}>
-          <ScoreBar label="Goal Alignment" value={evaluation.goalAlignment} higherBetter />
-          <ScoreBar label="Risk Level"     value={evaluation.riskLevel}     higherBetter={false} />
-          <ScoreBar label="Feasibility"    value={evaluation.feasibility}    higherBetter />
+        <div className="scenario-metrics-stack">
+          <ScoreBar
+            label="Goal Alignment"
+            value={evaluation.goalAlignment}
+            higherBetter={true}
+            compact
+          />
+          <ScoreBar
+            label="Risk Level"
+            value={evaluation.riskLevel}
+            higherBetter={false}
+            compact
+          />
+          <ScoreBar
+            label="Feasibility"
+            value={evaluation.feasibility}
+            higherBetter={true}
+            compact
+          />
+
           {evaluation.reasoning && (
-            <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>{evaluation.reasoning}</p>
+            <div className="scenario-eval-note">
+              <span className="eval-note-icon">💡</span>
+              <p className="eval-note-text">{evaluation.reasoning}</p>
+            </div>
           )}
         </div>
       ) : (
-        <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>No evaluation available.</p>
+        <div className="scenario-no-eval">
+          <span className="text-muted">Evaluation metrics pending synthesis.</span>
+        </div>
       )}
     </article>
   )

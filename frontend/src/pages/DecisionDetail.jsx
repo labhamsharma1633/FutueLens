@@ -27,29 +27,42 @@ export default function DecisionDetail() {
 
   useEffect(() => {
     if (!id) return
-    // Defer to a microtask to avoid the synchronous setState-in-effect cascade.
     Promise.resolve().then(load)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
 
   return (
     <main className="page stack-8">
-      <div className="row row-gap-3 row-between" style={{ flexWrap: 'wrap' }}>
-        <Link to="/decisions" className="dim" style={{ fontSize: 13 }}>← Back to decisions</Link>
-        <Link to="/decisions/new"><Button variant="secondary" size="sm">+ New Decision</Button></Link>
+      {/* Navigation & Action Bar */}
+      <div className="report-action-bar">
+        <Link to="/decisions" className="report-back-link">
+          ← Back to Decision Archive
+        </Link>
+        <div className="row row-gap-2">
+          <Link to="/decisions/new">
+            <Button variant="secondary" size="sm">
+              + New Decision
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {loading && <DecisionDetailSkeleton />}
+
       {error && (
         <ErrorState
-          title="Couldn’t load this decision"
+          title="Couldn’t load this decision report"
           message={error.message}
           onRetry={load}
         />
       )}
-      {!loading && !error && decision && <DecisionAnalysis decision={decision} />}
+
+      {!loading && !error && decision && (
+        <DecisionAnalysis decision={decision} />
+      )}
+
       {!loading && !error && !decision && (
-        <LoadingState label="Decision not found" />
+        <LoadingState label="Decision record not found" />
       )}
     </main>
   )
@@ -57,33 +70,42 @@ export default function DecisionDetail() {
 
 function DecisionDetailSkeleton() {
   return (
-    <div className="stack-8">
-      <div className="card stack-3">
-        <div className="row row-gap-2"><div className="skeleton" style={{ width: 80, height: 18 }} /><div className="skeleton" style={{ width: 120, height: 18 }} /></div>
-        <div className="skeleton" style={{ width: '70%', height: 28 }} />
-        <div className="skeleton" style={{ width: '100%', height: 12 }} />
-        <div className="skeleton" style={{ width: '90%', height: 12 }} />
+    <div className="decision-report-stack">
+      {/* Header Skeleton */}
+      <div className="meta-executive-card">
+        <div className="row row-gap-2">
+          <div className="skeleton" style={{ width: 100, height: 24, borderRadius: 999 }} />
+          <div className="skeleton" style={{ width: 140, height: 24, borderRadius: 999 }} />
+          <div className="skeleton" style={{ width: 180, height: 16 }} />
+        </div>
+        <div className="skeleton" style={{ width: '80%', height: 36, marginTop: 18 }} />
+        <div className="skeleton" style={{ width: '100%', height: 60, marginTop: 16 }} />
+        <div className="meta-params-grid" style={{ marginTop: 20 }}>
+          <div className="skeleton" style={{ height: 44, borderRadius: 10 }} />
+          <div className="skeleton" style={{ height: 44, borderRadius: 10 }} />
+          <div className="skeleton" style={{ height: 44, borderRadius: 10 }} />
+          <div className="skeleton" style={{ height: 44, borderRadius: 10 }} />
+        </div>
       </div>
-      <div className="card stack-3">
-        <div className="skeleton" style={{ width: '50%', height: 22 }} />
-        <div className="skeleton" style={{ width: '90%', height: 14 }} />
-        <div className="skeleton" style={{ width: '70%', height: 14 }} />
+
+      {/* Recommendation Hero Skeleton */}
+      <div className="rec-card-hero" style={{ minHeight: 180 }}>
+        <div className="skeleton" style={{ width: 140, height: 20 }} />
+        <div className="skeleton" style={{ width: '90%', height: 32, marginTop: 14 }} />
+        <div className="skeleton" style={{ width: '100%', height: 16, marginTop: 14 }} />
+        <div className="skeleton" style={{ width: '70%', height: 16, marginTop: 6 }} />
       </div>
-      <div
-        style={{
-          display: 'grid',
-          gap: 16,
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-        }}
-      >
+
+      {/* Scenario Grid Skeleton */}
+      <div className="scenario-cards-grid">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="card stack-2">
-            <div className="skeleton" style={{ width: '60%', height: 18 }} />
-            <div className="skeleton" style={{ width: '100%', height: 10 }} />
-            <div className="skeleton" style={{ width: '80%', height: 10 }} />
-            <div className="skeleton" style={{ width: '100%', height: 6 }} />
-            <div className="skeleton" style={{ width: '100%', height: 6 }} />
-            <div className="skeleton" style={{ width: '100%', height: 6 }} />
+          <div key={i} className="scenario-branch-card">
+            <div className="skeleton" style={{ width: 80, height: 18 }} />
+            <div className="skeleton" style={{ width: '85%', height: 22, marginTop: 12 }} />
+            <div className="skeleton" style={{ width: '100%', height: 14, marginTop: 8 }} />
+            <div className="skeleton" style={{ width: '100%', height: 8, marginTop: 18 }} />
+            <div className="skeleton" style={{ width: '100%', height: 8, marginTop: 12 }} />
+            <div className="skeleton" style={{ width: '100%', height: 8, marginTop: 12 }} />
           </div>
         ))}
       </div>

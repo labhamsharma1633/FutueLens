@@ -1,22 +1,34 @@
+import Badge from '../ui/Badge.jsx'
+
 export default function TradeoffList({ tradeoffs }) {
-  const items = Array.isArray(tradeoffs) ? tradeoffs : []
+  const items = Array.isArray(tradeoffs) ? tradeoffs.filter(Boolean) : []
+
   return (
-    <section className="card">
-      <span className="section-title" style={{ color: 'var(--info)' }}>Tradeoffs</span>
+    <section className="rt-card rt-card-tradeoff">
+      <div className="rt-head">
+        <div className="row row-gap-2">
+          <span className="rt-icon-badge rt-icon-info" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+            </svg>
+          </span>
+          <h3 className="rt-title">Key Tradeoffs</h3>
+        </div>
+        <Badge tone="info" size="sm">
+          {items.length} Strategic Shifts
+        </Badge>
+      </div>
+
+      <p className="rt-desc">Deliberate sacrifices made in exchange for higher leverage or lower risk.</p>
+
       {items.length === 0 ? (
-        <p className="muted" style={{ fontSize: 14 }}>No tradeoffs identified.</p>
+        <div className="rt-empty">No major tradeoffs identified.</div>
       ) : (
-        <ul className="stack-3" style={{ listStyle: 'none', padding: 0, margin: '12px 0 0' }}>
+        <ul className="rt-list">
           {items.map((t, i) => (
-            <li key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-              <span
-                aria-hidden
-                style={{
-                  width: 6, height: 6, borderRadius: '50%',
-                  background: 'var(--info)', marginTop: 8, flexShrink: 0,
-                }}
-              />
-              <span style={{ fontSize: 14 }}>{t}</span>
+            <li key={i} className="rt-item rt-item-tradeoff">
+              <span className="rt-bullet rt-bullet-tradeoff" aria-hidden="true" />
+              <span className="rt-text">{t}</span>
             </li>
           ))}
         </ul>

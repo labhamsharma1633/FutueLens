@@ -1,40 +1,58 @@
+import { useState } from 'react'
+import Button from '../ui/Button.jsx'
+
 export default function NextSteps({ steps }) {
-  const items = Array.isArray(steps) ? steps : []
+  const [copied, setCopied] = useState(false)
+  const items = Array.isArray(steps) ? steps.filter(Boolean) : []
+
+  const copyPlan = () => {
+    if (!items.length) return
+    const text = items.map((s, i) => `${i + 1}. ${s}`).join('\n')
+    navigator.clipboard?.writeText(text)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
   return (
-    <section className="card">
-      <span className="section-title" style={{ color: 'var(--success)' }}>Action Plan</span>
-      <h2 style={{ fontSize: 20, margin: '6px 0 14px' }}>Next Steps</h2>
+    <section className="next-steps-panel">
+      <div className="next-steps-header">
+        <div>
+          <div className="row row-gap-2">
+            <span className="next-steps-badge">
+              <span className="next-steps-dot" aria-hidden="true" />
+              Action Roadmap
+            </span>
+            <span className="text-muted" style={{ fontSize: 12 }}>Implementation Sequence</span>
+          </div>
+          <h2 className="next-steps-title">Recommended Execution Sequence</h2>
+          <p className="next-steps-sub">
+            Concrete milestones to implement this decision while validating key assumptions along the way.
+          </p>
+        </div>
+
+        {items.length > 0 && (
+          <Button variant="secondary" size="sm" onClick={copyPlan}>
+            {copied ? '✓ Plan Copied' : '📋 Copy Steps'}
+          </Button>
+        )}
+      </div>
+
       {items.length === 0 ? (
-        <p className="muted" style={{ fontSize: 14 }}>No next steps suggested.</p>
+        <div className="next-steps-empty">No explicit next steps provided.</div>
       ) : (
-        <ol className="stack-3" style={{ listStyle: 'none', padding: 0, margin: 0, counterReset: 'step' }}>
+        <div className="next-steps-list">
           {items.map((s, i) => (
-            <li
-              key={i}
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '44px 1fr',
-                gap: 12,
-                alignItems: 'flex-start',
-              }}
-            >
-              <span
-                aria-hidden
-                style={{
-                  width: 36, height: 36, borderRadius: 10,
-                  background: 'var(--success-bg)',
-                  border: '1px solid var(--success-border)',
-                  color: 'var(--success)',
-                  display: 'grid', placeItems: 'center',
-                  fontFamily: 'var(--mono)', fontSize: 12, fontWeight: 700,
-                }}
-              >
+            <div key={i} className="next-step-row">
+              <div className="next-step-badge">
                 {String(i + 1).padStart(2, '0')}
-              </span>
-              <div style={{ paddingTop: 8, fontSize: 14 }}>{s}</div>
-            </li>
+              </div>
+              <div className="next-step-body">
+                <div className="next-step-phase">PHASE {i + 1}</div>
+                <div className="next-step-text">{s}</div>
+              </div>
+            </div>
           ))}
-        </ol>
+        </div>
       )}
     </section>
   )

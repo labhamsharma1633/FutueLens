@@ -21,10 +21,11 @@ export function SkeletonText({ lines = 3, lastWidth = '60%' }) {
   )
 }
 
-export default function LoadingState({ label = 'Loading…', children }) {
+export default function LoadingState({ label = 'Synthesizing decision intelligence…', children }) {
   return (
     <div className="state-box">
-      <div className="state-title">{label}</div>
+      <div className="state-spinner" aria-hidden="true" />
+      <div className="state-title" style={{ marginTop: 14 }}>{label}</div>
       {children}
     </div>
   )

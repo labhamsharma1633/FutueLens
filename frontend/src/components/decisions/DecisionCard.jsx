@@ -1,33 +1,6 @@
 import { Link } from 'react-router-dom'
 import Badge from '../ui/Badge.jsx'
-
-const STATUS_TONE = {
-  completed: 'success',
-  processing: 'info',
-  failed: 'danger',
-  pending: 'warning',
-}
-
-function verdictTone(verdict) {
-  if (verdict === 'recommendation_needs_reconsideration') return 'warning'
-  if (verdict === 'recommendation_holds') return 'success'
-  return 'neutral'
-}
-
-function verdictLabel(verdict) {
-  if (verdict === 'recommendation_needs_reconsideration') return 'Needs reconsideration'
-  if (verdict === 'recommendation_holds') return 'Recommendation holds'
-  return verdict || '—'
-}
-
-function riskLevelFromEvaluation(d) {
-  // Find the lowest risk (best) score across evaluations, lower is better.
-  const evals = Array.isArray(d?.evaluation) ? d.evaluation : []
-  if (!evals.length) return null
-  const risks = evals.map((e) => Number(e.riskLevel)).filter(Number.isFinite)
-  if (!risks.length) return null
-  return Math.min(...risks) // best (lowest) risk across scenarios
-}
+import { getLowestRisk, formatDate } from '../../utils/scoring.js'
 
 export default function DecisionCard({ decision }) {
   if (!decision) return null
@@ -35,40 +8,78 @@ export default function DecisionCard({ decision }) {
   const recommendation = d?.finalInsight?.recommendation
   const verdict = d?.challenge?.verdict
   const status = d?.status || 'completed'
-  const risk = riskLevelFromEvaluation(d)
+  const scenarioCount = Array.isArray(d?.scenarios) ? d.scenarios.length : 0
+  const risk = getLowestRisk(d?.evaluation)
+
+  const isReconsideration = verdict === 'recommendation_needs_reconsideration'
+  const isHolds = verdict === 'recommendation_holds'
+
+  const verdictTone = isReconsideration ? 'warning' : isHolds ? 'success' : 'neutral'
+  const verdictLabel = isReconsideration
+    ? 'Needs Reconsideration'
+    : isHolds
+    ? 'Stress-Tested'
+    : 'Pending'
 
   return (
-    <Link to={`/decisions/${encodeURIComponent(d._id)}`} className="card" style={{ display: 'block' }}>
-      <div className="row row-between" style={{ marginBottom: 10 }}>
-        <Badge tone={STATUS_TONE[status] || 'neutral'}>{status}</Badge>
-        <Badge tone={verdictTone(verdict)}>{verdictLabel(verdict)}</Badge>
-      </div>
-      <div style={{ color: 'var(--text-h)', fontWeight: 600, fontSize: 15, lineHeight: 1.35, marginBottom: 8 }}>
-        {d.input || 'Untitled decision'}
-      </div>
-      <p className="dim" style={{ fontSize: 13, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-        {recommendation || 'No recommendation available.'}
-      </p>
-      <div className="row row-between" style={{ marginTop: 16 }}>
-        <span className="muted" style={{ fontSize: 12 }}>{formatDate(d.createdAt)}</span>
-        {risk != null && (
-          <span className="row row-gap-2" style={{ fontSize: 12, color: 'var(--text-dim)' }}>
-            <span>Risk</span>
-            <strong style={{ color: risk <= 3 ? 'var(--success)' : risk <= 6 ? 'var(--warning)' : 'var(--danger)' }}>
-              {risk}/10
-            </strong>
+    <Link
+      to={`/decisions/${encodeURIComponent(d._id)}`}
+      className={`dcard ${isReconsideration ? 'dcard-warning' : ''}`}
+      aria-label={`View analysis for ${d.input}`}
+    >
+      {/* Top Header */}
+      <div className="dcard-head">
+        <div className="row row-gap-2">
+          <Badge
+            tone={status === 'completed' ? 'success' : 'accent'}
+            size="sm"
+          >
+            {status}
+          </Badge>
+          <Badge tone={verdictTone} size="sm">
+            {verdictLabel}
+          </Badge>
+        </div>
+
+        {scenarioCount > 0 && (
+          <span className="dcard-scenarios-badge">
+            {scenarioCount} {scenarioCount === 1 ? 'scenario' : 'scenarios'}
           </span>
+        )}
+      </div>
+
+      {/* Decision Question */}
+      <h3 className="dcard-q">
+        {d.input || 'Untitled decision'}
+      </h3>
+
+      {/* Synthesized Recommendation snippet */}
+      {recommendation && (
+        <div className="dcard-rec">
+          <div className="dcard-rec-label">RECOMMENDATION</div>
+          <p className="dcard-rec-text">{recommendation}</p>
+        </div>
+      )}
+
+      {/* Footer Metrics & Date */}
+      <div className="dcard-foot">
+        <span className="dcard-date">{formatDate(d.createdAt)}</span>
+
+        {risk !== null && (
+          <div className="dcard-risk">
+            <span className="dcard-risk-label">Risk</span>
+            <div className="dcard-risk-bar">
+              <div
+                className={`dcard-risk-fill fill-${risk <= 3 ? 'low' : risk <= 6 ? 'mid' : 'high'}`}
+                style={{ width: `${Math.min(100, (risk / 10) * 100)}%` }}
+              />
+            </div>
+            <span className={`dcard-risk-val text-${risk <= 3 ? 'success' : risk <= 6 ? 'warning' : 'danger'}`}>
+              {risk}/10
+            </span>
+          </div>
         )}
       </div>
     </Link>
   )
-}
-
-function formatDate(value) {
-  if (!value) return ''
-  try {
-    return new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
-  } catch {
-    return ''
-  }
 }
