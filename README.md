@@ -1,2479 +1,378 @@
-# 🔮 FutureLens
+# FutureLens — AI Decision Intelligence Platform
 
-<p align="center">
-  <img src="https://img.shields.io/badge/AI-Decision%20Intelligence-6366f1?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/LangGraph-Orchestration-8b5cf6?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/React-Frontend-61dafb?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Node.js-Backend-339933?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/MongoDB-Database-47A248?style=for-the-badge" />
-</p>
-
-<h3 align="center">
-  Don't predict the future. Stress-test it.
-</h3>
-
-<p align="center">
-  FutureLens is an AI-powered Decision Intelligence platform that generates
-  plausible future scenarios, evaluates trade-offs, and actively challenges
-  its own recommendations before you make a high-stakes decision.
-</p>
-
-<p align="center">
-  <a href="https://future-lens.vercel.app">🚀 Live Demo</a>
-  ·
-  <a href="https://github.com/labhamsharma1633/FutureLens">💻 Source Code</a>
-  ·
-  <a href="https://futurelens-api.onrender.com">⚡ API</a>
-</p>
+> **Simulate plausible future scenarios, evaluate strategic trade-offs, and stress-test high-stakes decisions before committing capital or resources.**
 
 ---
 
-# 📑 Table of Contents
+## 🌟 Overview
 
-- [Overview](#-overview)
-- [Problem](#-problem)
-- [Our Solution](#-our-solution)
-- [Core Idea](#-core-idea)
-- [How FutureLens Works](#-how-futurelens-works)
-- [Complete Project Workflow](#-complete-project-workflow)
-- [System Architecture](#-system-architecture)
-- [LangGraph Architecture](#-langgraph-architecture)
-- [Decision State](#-decision-state)
-- [Pipeline Nodes](#-pipeline-nodes)
-- [1. Memory Retriever](#1-memory-retriever)
-- [2. Domain Analyzer](#2-domain-analyzer)
-- [3. Expertise Analyzer](#3-expertise-analyzer)
-- [4. Scenario Generator](#4-scenario-generator)
-- [5. Scenario Evaluator](#5-scenario-evaluator)
-- [6. Final Synthesizer](#6-final-synthesizer)
-- [7. Decision Challenger](#7-decision-challenger)
-- [Frontend Workflow](#-frontend-workflow)
-- [Backend Workflow](#-backend-workflow)
-- [Database](#-database)
-- [API](#-api)
-- [Decision Creation Flow](#-decision-creation-flow)
-- [Example](#-complete-example)
-- [Break My Decision](#-break-my-decision)
-- [Why Multi-Stage AI](#-why-multi-stage-ai)
-- [Why LangGraph](#-why-langgraph)
-- [Technology Stack](#-technology-stack)
-- [Project Structure](#-project-structure)
-- [Environment Variables](#-environment-variables)
-- [Local Development](#-local-development)
-- [Production Deployment](#-production-deployment)
-- [Error Handling](#-error-handling)
-- [Security](#-security)
-- [Testing](#-testing)
-- [Limitations](#-limitations)
-- [Future Scope](#-future-scope)
-- [Hackathon Demo](#-hackathon-demo)
-- [Contributing](#-contributing)
-- [License](#-license)
+**FutureLens** is an AI-powered **Decision Intelligence Platform** built to assist founders, executives, and technical leaders in making complex, high-stakes strategic choices. 
+
+Instead of generating a simple conversational response, FutureLens deploys a **multi-agent LangGraph workflow** that:
+1. **Retrieves Organizational Memory**: Contextually links historical decisions to prevent recurring failure modes.
+2. **Expands Scenario Horizons**: Synthesizes multiple divergent, plausible future pathways.
+3. **Executes Multi-Criteria Evaluation**: Quantitatively scores Goal Alignment, Risk Exposure, and Real-World Feasibility (0–10).
+4. **Performs Adversarial Stress-Testing ("Break My Decision")**: An adversarial red-team agent actively probes for fragile assumptions, overlooked blindspots, and conditional change triggers.
+5. **Compiles Executive Intelligence**: Synthesizes a dominant recommendation, key trade-offs, residual risks, and phased execution roadmaps.
 
 ---
 
-# 🧠 Overview
-
-FutureLens is a **Decision Intelligence system** designed for decisions where there is no single obvious answer.
-
-Instead of using an LLM as a simple question-answering system, FutureLens turns a decision into a structured AI reasoning workflow.
-
-A user provides:
-
-```text
-Decision
-Context
-Goals
-Constraints
-```
-
-FutureLens then processes the decision through a LangGraph workflow.
-
-The system:
-
-1. Retrieves relevant decision memory.
-2. Identifies the domain of the decision.
-3. Determines the expertise required.
-4. Generates multiple plausible scenarios.
-5. Evaluates those scenarios.
-6. Synthesizes a recommendation.
-7. Attempts to break that recommendation.
-8. Produces a final decision insight.
-
-The objective is **not to predict the future with certainty**.
-
-The objective is to answer:
-
-> **"What could happen if I make this decision, what could go wrong, and under what conditions should I reconsider it?"**
-
----
-
-# 🎯 Problem
-
-Most AI decision assistants follow a very simple architecture:
-
-```text
-USER
- │
- ▼
-LLM
- │
- ▼
-ANSWER
-```
-
-This can work for everyday questions.
-
-However, strategic decisions are much more complicated.
-
-A real decision can involve:
-
-- Multiple objectives
-- Different stakeholders
-- Conflicting priorities
-- Financial constraints
-- Operational constraints
-- Uncertainty
-- Hidden assumptions
-- Risk
-- Second-order effects
-- Multiple possible outcomes
-
-For example:
-
-> **Should we increase our SaaS price from ₹499 to ₹799?**
-
-A traditional AI assistant might answer:
-
-> "Increasing the price can improve revenue but could increase customer churn."
-
-FutureLens goes further.
-
-It asks:
-
-```text
-What domains are involved?
-        ↓
-What expertise is required?
-        ↓
-What could happen?
-        ↓
-What are the different scenarios?
-        ↓
-How do those scenarios compare?
-        ↓
-What is the strongest recommendation?
-        ↓
-Can the recommendation survive an adversarial challenge?
-        ↓
-When should the decision be reconsidered?
-```
-
----
-
-# 💡 Our Solution
-
-FutureLens converts a single decision into a **structured decision simulation pipeline**.
+## 🏗️ System Architecture
 
 ```mermaid
 flowchart TD
+    subgraph Client [Frontend — React + Vite]
+        UI[User / Decision Maker]
+        Dash[Dashboard & Activity Stream]
+        Intake[Guided Intake Studio]
+        Report[Executive Intelligence Report]
+    end
 
-    A["👤 User Decision"] --> B["🧠 Memory Retriever"]
+    subgraph API [Backend — Node.js / Express]
+        Router[Express API Layer /api/v1]
+        Controller[Decision Controller]
+        Service[Decision Service]
+        Mongoose[(MongoDB Database)]
+    end
 
-    B --> C["🔍 Domain Analyzer"]
+    subgraph Graph [LangGraph v1.4 Multi-Agent Pipeline]
+        N1[1. memoryRetriever]
+        N2[2. domainAnalyzer]
+        N3[3. expertiseAnalyzer]
+        N4[4. scenarioGenerator]
+        N5[5. scenarioEvaluator]
+        N6[6. finalSynthesizer]
+        N7[7. decisionChallenger]
+        LLM[Groq LLM Engine / Llama 3]
+    end
 
-    C --> D["🎓 Expertise Analyzer"]
+    UI -->|Submit Strategic Dilemma| Intake
+    Intake -->|POST /api/v1/decisions| Router
+    Router --> Controller --> Service
+    Service -->|Invoke Graph| N1
+    
+    N1 -->|Historical Context| N2
+    N2 -->|Domain Taxonomy| N3
+    N3 -->|Expertise Vectors| N4
+    N4 -->|Plausible Scenarios| N5
+    N5 -->|Multi-Criteria Scores| N6
+    N6 -->|Synthesized Plan| N7
+    
+    N1 & N2 & N3 & N4 & N5 & N6 & N7 <-->|Inference| LLM
 
-    D --> E["🔮 Scenario Generator"]
-
-    E --> F["📊 Scenario Evaluator"]
-
-    F --> G["🧩 Final Synthesizer"]
-
-    G --> H["🔥 Decision Challenger"]
-
-    H --> I["💡 Final Insight"]
-
-    I --> J["💾 Persist Decision"]
+    N7 -->|Structured Decision State| Service
+    Service -->|Persist Decision Record| Mongoose
+    Service -->|Return JSON| Controller --> Router
+    Router -->|Decision Intelligence JSON| Report
+    Dash <-->|GET /api/v1/decisions| Router
 ```
-
-Every stage has a specific responsibility.
-
-This makes the system easier to reason about, debug, evaluate, and extend.
 
 ---
 
-# 🔮 Core Idea
-
-FutureLens is inspired by the idea of an **AI Time Traveler**.
-
-The user gives the system a decision:
-
-> "What happens if I do this?"
-
-Instead of returning one answer, the system explores possible consequences.
-
-For example:
-
-```text
-Decision:
-
-Increase product price
-₹499 → ₹799
-```
-
-The system may reason about:
-
-```text
-                PRICE INCREASE
-                      │
-          ┌───────────┼───────────┐
-          ▼           ▼           ▼
-       UPSIDE       EXPECTED    DOWNSIDE
-          │           │           │
-          ▼           ▼           ▼
-       Revenue      Moderate      Churn
-       Growth        Churn        Increase
-          │           │           │
-          └───────────┼───────────┘
-                      ▼
-                EVALUATION
-                      │
-                      ▼
-              RECOMMENDATION
-                      │
-                      ▼
-               BREAK MY DECISION
-```
-
-The system does not claim that one of these futures is guaranteed.
-
-They are **plausible scenarios** generated from the information available to the system.
-
----
-
-# 🔄 Complete Project Workflow
-
-The complete FutureLens workflow can be divided into four major phases.
-
-## Phase 1 — Decision Formulation
-
-The user opens the AI Workspace.
-
-They provide:
-
-### 1. Core Decision
-
-The actual decision.
-
-Example:
-
-```text
-Should we introduce a dedicated Enterprise tier?
-```
-
-### 2. Situational Context
-
-Relevant background.
-
-```text
-Current ARR is $2.4M and large customers
-are requesting custom SLAs and SOC2 compliance.
-```
-
-### 3. Success Goals
-
-What does success look like?
-
-Examples:
-
-```text
-Increase enterprise revenue
-Maintain customer retention
-Reduce sales friction
-```
-
-### 4. Constraints
-
-What must not be violated?
-
-Examples:
-
-```text
-Limited engineering bandwidth
-No major disruption to existing customers
-Maintain security requirements
-```
-
-The frontend sends this structured decision to the backend.
-
----
-
-# Phase 2 — AI Decision Pipeline
-
-The backend creates an initial LangGraph state.
-
-```text
-User Input
-    │
-    ▼
-Initial Decision State
-    │
-    ▼
-LangGraph
-```
-
-The state then moves through multiple reasoning nodes.
+## ⚡ LangGraph Multi-Agent Workflow
 
 ```mermaid
-flowchart LR
-
-    A["Decision"] -->
-    B["Memory"] -->
-    C["Domain"] -->
-    D["Expertise"] -->
-    E["Scenarios"] -->
-    F["Evaluation"] -->
-    G["Synthesis"] -->
-    H["Challenge"]
+stateDiagram-v2
+    [*] --> memoryRetriever: START
+    
+    state "1. Memory Retriever" as memoryRetriever
+    state "2. Domain Analyzer" as domainAnalyzer
+    state "3. Expertise Analyzer" as expertiseAnalyzer
+    state "4. Scenario Generator" as scenarioGenerator
+    state "5. Scenario Evaluator" as scenarioEvaluator
+    state "6. Final Synthesizer" as finalSynthesizer
+    state "7. Decision Challenger" as decisionChallenger
+    
+    memoryRetriever --> domainAnalyzer: Precedent Retrieval
+    domainAnalyzer --> expertiseAnalyzer: Inferred Domains
+    expertiseAnalyzer --> scenarioGenerator: Required Disciplines
+    scenarioGenerator --> scenarioEvaluator: Scenario Alternatives
+    scenarioEvaluator --> finalSynthesizer: Criteria Matrix (1-10)
+    finalSynthesizer --> decisionChallenger: Primary Strategy
+    decisionChallenger --> [*]: Verdict & Trigger Matrix (END)
 ```
 
----
+### Stage Breakdown
 
-# Phase 3 — Adversarial Stress Test
-
-After generating a recommendation, FutureLens does not immediately stop.
-
-The recommendation is passed to the **Decision Challenger**.
-
-The challenger asks:
-
-```text
-What assumptions could be wrong?
-
-What evidence is missing?
-
-What could cause this recommendation to fail?
-
-What risks were underestimated?
-
-What would cause us to change the recommendation?
-```
-
-This creates the **Break My Decision** stage.
+| Stage | Node Name | Description |
+| :--- | :--- | :--- |
+| **01** | `memoryRetriever` | Searches MongoDB decision history to surface historical precedents and learned failure patterns. |
+| **02** | `domainAnalyzer` | Identifies strategic domains (e.g., *SaaS Pricing*, *Market Expansion*, *Capital Allocation*). |
+| **03** | `expertiseAnalyzer` | Maps cross-disciplinary models required (e.g., *Financial Modeling*, *Enterprise Compliance*). |
+| **04** | `scenarioGenerator` | Synthesizes distinct, plausible future alternatives (e.g., *Aggressive Expansion*, *Self-Serve Growth*, *Hybrid Partner*). |
+| **05** | `scenarioEvaluator` | Scores each scenario across **Goal Alignment (0–10)**, **Downside Risk (0–10)**, and **Feasibility (0–10)**. |
+| **06** | `finalSynthesizer` | Formulates the dominant recommendation, explicit trade-offs, and phased milestone steps. |
+| **07** | `decisionChallenger` | Adversarial red-teaming agent that generates counterarguments, fragile assumptions, overlooked risks, invalidation triggers, and issues a final verdict (`recommendation_holds` vs. `recommendation_needs_reconsideration`). |
 
 ---
 
-# Phase 4 — Persistence
+## 🚀 Key Features
 
-Once the analysis is complete, the final result is stored in MongoDB.
-
-The stored decision contains information such as:
-
-```text
-Input
-Context
-Goals
-Constraints
-Inferred Domains
-Required Expertise
-Scenarios
-Evaluation
-Final Insight
-Challenge
-Status
-Created At
-```
-
-This allows the Decision Archive to display previously analyzed decisions.
+- **Executive Intelligence Dashboard**: Instant pulse metrics (Decisions Analyzed, Stress-Test Survival Rate, Average Risk Profile) with recent decision activity stream.
+- **Decision Intake Studio**: Structured multi-step formulation capturing the core dilemma, background context, success goals, and non-negotiable constraints.
+- **Adversarial "Break My Decision" Engine**: Proactively challenges the recommended strategy before real-world execution.
+- **Conditional Change Triggers**: Explicit event indicators that notify decision-makers when market shifts require pivoting the plan.
+- **Scenario Horizon Matrix**: Visual comparison meters evaluating alternative scenarios on robustness, alignment, and execution feasibility.
+- **Persistent Decision Memory**: Long-term storage of decision logs and strategic reasoning.
+- **Cold-Start Resilience & Auto-Retry**: Built-in exponential backoff and countdown recovery for cloud-hosted environments (e.g., Render free-tier sleep cycles).
 
 ---
 
-# 🏗️ System Architecture
+## 🛠️ Tech Stack
 
-```mermaid
-flowchart TD
+### Frontend
+- **Framework**: [React 19](https://react.dev/) + [Vite](https://vitejs.dev/)
+- **Routing**: [React Router v7](https://reactrouter.com/)
+- **HTTP Client**: [Axios](https://axios-http.com/) (with custom retry interceptors)
+- **Typography & Styling**: Vanilla CSS design system tokens with `Inter` & `JetBrains Mono`
+- **Deployment**: [Vercel](https://vercel.com/)
 
-    U["👤 User"]
-
-    U --> F["⚛️ React + Vite Frontend"]
-
-    F -->|"REST / Axios"| B["🟢 Node.js + Express"]
-
-    B --> R["Decision Routes"]
-
-    R --> C["Decision Controller"]
-
-    C --> S["Decision Service"]
-
-    S --> G["🧠 LangGraph Workflow"]
-
-    G --> M["Memory Retriever"]
-    G --> D["Domain Analyzer"]
-    G --> E["Expertise Analyzer"]
-    G --> SG["Scenario Generator"]
-    G --> SE["Scenario Evaluator"]
-    G --> FS["Final Synthesizer"]
-    G --> DC["Decision Challenger"]
-
-    G --> L["🤖 LLM"]
-
-    S --> DB["🍃 MongoDB"]
-
-    DB --> A["Decision Archive"]
-```
+### Backend
+- **Runtime**: [Node.js](https://nodejs.org/) (ES Modules)
+- **Web Framework**: [Express 5](https://expressjs.com/)
+- **AI Orchestration**: [LangChain](https://js.langchain.com/) + [LangGraph](https://langchain-ai.github.io/langgraphjs/)
+- **LLM Inference**: [Groq](https://groq.com/) (`@langchain/groq` / Llama 3)
+- **Database & ODM**: [MongoDB Atlas](https://www.mongodb.com/atlas) + [Mongoose](https://mongoosejs.com/)
+- **Validation**: [Zod](https://zod.dev/)
+- **Deployment**: [Render](https://render.com/)
 
 ---
 
-# 🧠 LangGraph Architecture
+## 📂 Project Structure
 
-The central intelligence of FutureLens is implemented as a LangGraph state graph.
-
-```mermaid
-flowchart TD
-
-    START(["START"])
-
-    START --> MEMORY["Memory Retriever"]
-
-    MEMORY --> DOMAIN["Domain Analyzer"]
-
-    DOMAIN --> EXPERTISE["Expertise Analyzer"]
-
-    EXPERTISE --> SCENARIOS["Scenario Generator"]
-
-    SCENARIOS --> EVALUATION["Scenario Evaluator"]
-
-    EVALUATION --> SYNTHESIS["Final Synthesizer"]
-
-    SYNTHESIS --> CHALLENGE["Decision Challenger"]
-
-    CHALLENGE --> END(["FINAL INSIGHT"])
-```
-
-The important concept is that each node operates on the shared decision state.
-
----
-
-# 🧬 Decision State
-
-At the beginning of a decision, FutureLens creates an initial state containing the user's decision.
-
-Conceptually:
-
-```javascript
-{
-  decision: {
-    input,
-    context,
-    goals,
-    constraints
-  },
-
-  analysis: {
-    domains: [],
-    requiredExpertise: []
-  },
-
-  memory: [],
-
-  scenarios: [],
-
-  evaluation: null,
-
-  finalInsight: null,
-
-  challenge: null
-}
-```
-
-As the graph executes, individual nodes enrich this state.
-
----
-
-# 🔗 State Evolution
-
-The state evolves approximately like this:
-
-```text
-INITIAL STATE
-
-decision
- ├── input
- ├── context
- ├── goals
- └── constraints
-
-
-        ↓ Memory Retriever
-
-
-memory
- └── relevant previous decisions
-
-
-        ↓ Domain Analyzer
-
-
-analysis
- └── domains
-
-
-        ↓ Expertise Analyzer
-
-
-analysis
- ├── domains
- └── requiredExpertise
-
-
-        ↓ Scenario Generator
-
-
-scenarios
- ├── scenario 1
- ├── scenario 2
- └── scenario 3
-
-
-        ↓ Scenario Evaluator
-
-
-evaluation
- └── scenario comparison
-
-
-        ↓ Final Synthesizer
-
-
-finalInsight
- └── recommendation
-
-
-        ↓ Decision Challenger
-
-
-challenge
- ├── counterarguments
- ├── weak assumptions
- ├── overlooked risks
- └── change triggers
-```
-
----
-
-# 🧩 Pipeline Nodes
-
-FutureLens contains several specialized reasoning stages.
-
----
-
-# 1️⃣ Memory Retriever
-
-## Responsibility
-
-The Memory Retriever looks for relevant historical decision context.
-
-The goal is to avoid treating every decision as completely isolated.
-
-It can use previous decision information such as:
-
-- Previous decisions
-- Previous scenarios
-- Previous recommendations
-- Related domains
-- Previous decision outcomes/context
-
-Conceptually:
-
-```text
-Current Decision
-       │
-       ▼
-Memory Retriever
-       │
-       ▼
-Relevant Historical Context
-```
-
-The retrieved information becomes part of the graph state.
-
----
-
-# 2️⃣ Domain Analyzer
-
-## Responsibility
-
-The Domain Analyzer determines which domains are relevant to the decision.
-
-For example:
-
-```text
-Decision:
-
-Increase SaaS pricing
-```
-
-Possible domains:
-
-```text
-Pricing
-Finance
-Customer Retention
-Marketing
-Competition
-Risk
-```
-
-Another decision:
-
-```text
-Migrate MongoDB → PostgreSQL
-```
-
-could involve:
-
-```text
-Database
-Backend
-Infrastructure
-Performance
-Security
-Cost
-```
-
-The purpose is to understand **what areas of expertise are involved before generating scenarios**.
-
----
-
-# 3️⃣ Expertise Analyzer
-
-## Responsibility
-
-After identifying the domains, FutureLens determines the expertise required to reason about them.
-
-Example:
-
-```text
-Domains
-   │
-   ├── Finance
-   ├── Pricing
-   ├── Customer Success
-   └── Competition
-             │
-             ▼
-Required Expertise
-   │
-   ├── Financial Analysis
-   ├── Pricing Strategy
-   ├── Customer Retention
-   └── Competitive Analysis
-```
-
-This provides the reasoning pipeline with a structured understanding of the perspectives required.
-
----
-
-# 4️⃣ Scenario Generator
-
-## Responsibility
-
-The Scenario Generator creates multiple plausible futures.
-
-Instead of:
-
-```text
-Decision → One Prediction
-```
-
-FutureLens uses:
-
-```text
-Decision
-   │
-   ▼
-Scenario Generator
-   │
-   ├── Upside
-   ├── Expected
-   └── Downside
-```
-
-Each scenario represents a different possible path.
-
-The scenarios are not treated as guaranteed predictions.
-
-They are possible outcomes that can then be compared.
-
----
-
-# 5️⃣ Scenario Evaluator
-
-## Responsibility
-
-The evaluator compares generated scenarios against the decision criteria.
-
-Evaluation can consider:
-
-```text
-Goal Alignment
-Risk
-Feasibility
-Reasoning
-```
-
-Conceptually:
-
-```text
-Scenario
-   │
-   ├── Goals
-   ├── Constraints
-   ├── Risk
-   └── Feasibility
-          │
-          ▼
-      Evaluation
-```
-
-This prevents the system from selecting a scenario simply because it sounds convincing.
-
----
-
-# 6️⃣ Final Synthesizer
-
-## Responsibility
-
-The Final Synthesizer takes:
-
-```text
-Original Decision
-        +
-Context
-        +
-Goals
-        +
-Constraints
-        +
-Memory
-        +
-Scenarios
-        +
-Evaluation
-```
-
-and produces a structured decision insight.
-
-Conceptually:
-
-```text
-                    ┌──────────────┐
-                    │   Scenarios  │
-                    └──────┬───────┘
-                           │
-                    ┌──────▼───────┐
-                    │  Evaluation  │
-                    └──────┬───────┘
-                           │
-      Decision ────────────┤
-      Goals ───────────────┤
-      Constraints ─────────┤
-                           ▼
-                  FINAL SYNTHESIZER
-                           │
-                           ▼
-                     RECOMMENDATION
-```
-
----
-
-# 7️⃣ Decision Challenger
-
-## Responsibility
-
-This is the adversarial stage.
-
-The Decision Challenger receives the recommendation and deliberately attempts to find reasons why it could fail.
-
-```text
-RECOMMENDATION
-      │
-      ▼
-🔥 BREAK MY DECISION
-      │
-      ├── Counterarguments
-      │
-      ├── Weak assumptions
-      │
-      ├── Overlooked risks
-      │
-      └── Change triggers
-```
-
-The objective is not to contradict the recommendation for the sake of contradiction.
-
-The objective is to identify **conditions under which the recommendation should no longer be trusted**.
-
----
-
-# 🔥 Break My Decision
-
-This is one of the core concepts of FutureLens.
-
-Suppose the system recommends:
-
-> Increase the price from ₹499 to ₹799.
-
-The Decision Challenger might investigate:
-
-```text
-ASSUMPTION
-
-Customers will tolerate the increase.
-```
-
-Then challenge it:
-
-```text
-What if customers are highly price sensitive?
-```
-
-Another assumption:
-
-```text
-Competitors will not react.
-```
-
-Challenge:
-
-```text
-What if a competitor introduces a ₹599 alternative?
-```
-
-Another assumption:
-
-```text
-Higher revenue will offset churn.
-```
-
-Challenge:
-
-```text
-What if churn exceeds the expected threshold?
-```
-
-The result can therefore contain:
-
-```text
-Recommendation
-+
-Counterarguments
-+
-Weak Assumptions
-+
-Overlooked Risks
-+
-Change Triggers
-```
-
----
-
-# 🖥️ Frontend Workflow
-
-The frontend is designed as an AI Decision Workspace.
-
-The main user flow is:
-
-```mermaid
-flowchart TD
-
-    A["Overview"] --> B["Stress-Test Decision"]
-
-    B --> C["Decision Form"]
-
-    C --> D["Core Decision"]
-
-    D --> E["Context"]
-
-    E --> F["Goals"]
-
-    F --> G["Constraints"]
-
-    G --> H["Submit"]
-
-    H --> I["AI Analysis"]
-
-    I --> J["Decision Result"]
-
-    A --> K["Decision Archive"]
-
-    K --> L["Previous Decision"]
-
-    L --> M["Detailed Analysis"]
-```
-
----
-
-# 🖥️ Main Frontend Pages
-
-## Overview
-
-The overview provides:
-
-- FutureLens introduction
-- Decision Intelligence explanation
-- AI pipeline
-- Statistics
-- Scenario simulation
-- Adversarial stress testing
-- Multi-criteria evaluation
-- Decision triggers
-- Instant decision templates
-- Recent decision activity
-
----
-
-# 🧠 AI Workspace
-
-The AI Workspace is where the user creates a new decision.
-
-The form contains:
-
-```text
-1. Core Decision
-2. Situational Context
-3. Success Goals
-4. Guardrails & Constraints
-```
-
-The user can add multiple goals and constraints.
-
-Example:
-
-```text
-Decision:
-Should we launch an enterprise pricing tier?
-
-Context:
-Large customers are requesting custom contracts.
-
-Goals:
-+ Increase enterprise revenue
-+ Improve customer retention
-
-Constraints:
-+ Limited engineering bandwidth
-+ Maintain existing customer experience
-```
-
----
-
-# 📚 Decision Archive
-
-The Decision Archive displays previously completed analyses.
-
-Each decision can show:
-
-```text
-Status
-Recommendation
-Risk
-Scenario Count
-Date
-```
-
-Users can open an individual decision to inspect the detailed analysis.
-
----
-
-# 🔌 Backend Workflow
-
-The backend is implemented using Node.js and Express.
-
-The request flow is:
-
-```text
-HTTP Request
-     │
-     ▼
-Express
-     │
-     ▼
-CORS
-     │
-     ▼
-JSON Parser
-     │
-     ▼
-Route
-     │
-     ▼
-Controller
-     │
-     ▼
-Validation
-     │
-     ▼
-Service
-     │
-     ▼
-LangGraph
-     │
-     ▼
-MongoDB
-     │
-     ▼
-HTTP Response
-```
-
----
-
-# 🛣️ Backend Routes
-
-The API is organized around the `/api/v1` prefix.
-
-```text
-/api/v1
-```
-
-Health routes:
-
-```text
-/api/v1/health
-```
-
-Decision routes:
-
-```text
-/api/v1/decisions
 ```
-
----
-
-# 🔌 API
-
-## Health Check
-
-```http
-GET /api/v1/health
-```
-
-Used to verify that the backend is running.
-
----
-
-# Create Decision
-
-```http
-POST /api/v1/decisions
-```
-
-Example request:
-
-```json
-{
-  "input": "Should we increase our SaaS price from ₹499 to ₹799?",
-  "context": "We currently have 1200 active customers.",
-  "goals": [
-    "Increase recurring revenue",
-    "Maintain customer retention"
-  ],
-  "constraints": [
-    "Avoid significant churn",
-    "Maintain product quality"
-  ]
-}
-```
-
-The backend:
-
-```text
-Request
-  ↓
-Zod Validation
-  ↓
-Decision Service
-  ↓
-Initial LangGraph State
-  ↓
-Graph Execution
-  ↓
-MongoDB
-  ↓
-Response
-```
-
----
-
-# Get All Decisions
-
-```http
-GET /api/v1/decisions
-```
-
-Returns previously analyzed decisions.
-
-The frontend uses this for the:
-
-```text
-Decision Activity Stream
-```
-
-and:
-
-```text
-Decision Archive
-```
-
----
-
-# Get Decision By ID
-
-```http
-GET /api/v1/decisions/:id
-```
-
-Returns the complete stored analysis for a specific decision.
-
----
-
-# 📦 API Response Format
-
-Successful responses follow the structure:
-
-```json
-{
-  "success": true,
-  "data": {}
-}
-```
-
-Failed responses follow:
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "ERROR_CODE",
-    "message": "Human readable message"
-  }
-}
-```
-
-This gives the frontend a consistent API contract.
-
----
-
-# 🛡️ Validation
-
-FutureLens uses Zod for request validation.
-
-Invalid decision input is returned as:
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Invalid request data"
-  }
-}
-```
-
-This prevents malformed input from entering the AI workflow.
-
----
-
-# 🍃 Database
-
-FutureLens uses MongoDB for decision persistence.
-
-A completed decision stores information such as:
-
-```text
-input
-context
-goals
-constraints
-inferredDomains
-requiredExpertise
-scenarios
-evaluation
-finalInsight
-challenge
-status
-createdAt
-```
-
-The database enables:
-
-```text
-Create Decision
-      ↓
-Persist Analysis
-      ↓
-Decision Archive
-      ↓
-Retrieve Previous Decisions
-      ↓
-Decision Memory
-```
-
----
-
-# 🧠 Decision Memory Architecture
-
-Decision memory is important because strategic decisions are rarely isolated.
-
-Conceptually:
-
-```text
-                  CURRENT DECISION
-                         │
-                         ▼
-                  MEMORY RETRIEVER
-                         │
-             ┌───────────┼───────────┐
-             ▼           ▼           ▼
-        Past Decision  Related     Similar
-          Context      Domain      Scenario
-             │           │           │
-             └───────────┼───────────┘
-                         ▼
-                  Current Analysis
-```
-
-The retrieved memory provides context for reasoning.
-
-It does not automatically mean that a previous decision was correct.
-
----
-
-# 🔁 Complete End-to-End Flow
-
-Here is the complete flow from clicking the button to receiving the final insight:
-
-```mermaid
-sequenceDiagram
-
-    participant U as User
-    participant F as Frontend
-    participant A as API
-    participant S as Decision Service
-    participant G as LangGraph
-    participant L as LLM
-    participant DB as MongoDB
-
-    U->>F: Enter decision
-    U->>F: Add context, goals, constraints
-
-    F->>A: POST /api/v1/decisions
-
-    A->>A: Validate request
-
-    A->>S: createDecision()
-
-    S->>G: Initialize decision state
-
-    G->>L: Memory reasoning
-    G->>L: Domain analysis
-    G->>L: Expertise analysis
-    G->>L: Scenario generation
-    G->>L: Scenario evaluation
-    G->>L: Final synthesis
-    G->>L: Decision challenge
-
-    G-->>S: Final graph state
-
-    S->>DB: Save completed decision
-
-    DB-->>S: Saved decision
-
-    S-->>A: Decision result
-
-    A-->>F: JSON response
-
-    F-->>U: Display analysis
-```
-
----
-
-# 🧪 Complete Example
-
-Suppose a startup enters:
-
-```text
-CORE DECISION
-
-Should we introduce a dedicated Enterprise pricing tier?
-```
-
-Context:
-
-```text
-Current ARR is $2.4M.
-
-Large customers are requesting:
-- Custom SLAs
-- SOC2 compliance
-- Dedicated support
-```
-
-Goals:
-
-```text
-Increase enterprise revenue
-Improve customer retention
-```
-
-Constraints:
-
-```text
-Limited engineering bandwidth
-No major disruption to existing customers
-```
-
----
-
-## Step 1 — Memory
-
-FutureLens retrieves relevant previous decision context.
-
-```text
-Related decisions found
-        ↓
-Historical context added
-```
-
----
-
-## Step 2 — Domain Analysis
-
-The system identifies:
-
-```text
-Pricing
-Finance
-Enterprise Sales
-Customer Success
-Security
-Risk
-```
-
----
-
-## Step 3 — Expertise
-
-Required expertise:
-
-```text
-Pricing Strategy
-Financial Analysis
-Enterprise Sales
-Customer Retention
-Security / Compliance
-Risk Management
-```
-
----
-
-## Step 4 — Scenarios
-
-The system generates multiple plausible outcomes.
-
-### Scenario A — Enterprise tier succeeds
-
-```text
-Enterprise customers convert
-        ↓
-ACV increases
-        ↓
-Revenue grows
-        ↓
-Enterprise sales becomes scalable
-```
-
-### Scenario B — Moderate success
-
-```text
-Some enterprise customers convert
-        ↓
-Engineering burden increases
-        ↓
-Revenue grows moderately
-```
-
-### Scenario C — Downside
-
-```text
-Enterprise demands increase
-        ↓
-Engineering resources are consumed
-        ↓
-Core product development slows
-        ↓
-Operational cost increases
-```
-
----
-
-# 📊 Scenario Evaluation
-
-The system compares scenarios across decision criteria.
-
-Example:
-
-```text
-                    Goal      Risk      Feasibility
-
-Scenario A           9/10      4/10         8/10
-
-Scenario B           7/10      5/10         9/10
-
-Scenario C           4/10      9/10         5/10
-```
-
-The evaluation gives the synthesizer structured evidence for the final recommendation.
-
----
-
-# 🧩 Final Synthesis
-
-The system combines:
-
-```text
-Decision
-Context
-Goals
-Constraints
-Memory
-Domains
-Expertise
-Scenarios
-Evaluation
-```
-
-and produces a recommendation.
-
-Example:
-
-> Introduce an Enterprise tier, but launch it as a controlled offering with limited customization before fully committing engineering resources.
-
----
-
-# 🔥 Decision Challenge
-
-Now FutureLens attempts to break that recommendation.
-
-Possible challenge:
-
-```text
-What if enterprise customization
-becomes too expensive?
-
-What if only a small percentage
-of customers upgrade?
-
-What if competitors offer similar
-enterprise features?
-
-What if SOC2 compliance delays
-the launch?
-```
-
-The system identifies:
-
-```text
-Weak Assumptions
-      +
-Risks
-      +
-Counterarguments
-      +
-Change Triggers
-```
-
----
-
-# 💡 Final Insight
-
-The final output is therefore not simply:
-
-```text
-YES
-```
-
-or:
-
-```text
-NO
-```
-
-Instead:
-
-```text
-RECOMMENDATION
-       +
-WHY
-       +
-SCENARIOS
-       +
-RISKS
-       +
-ASSUMPTIONS
-       +
-CHANGE TRIGGERS
-```
-
-This makes the output much more useful for strategic decision-making.
-
----
-
-# 🆚 Traditional AI vs FutureLens
-
-## Traditional AI
-
-```text
-             USER
-              │
-              ▼
-             LLM
-              │
-              ▼
-            ANSWER
-```
-
----
-
-## FutureLens
-
-```mermaid
-flowchart TD
-
-    A["👤 Decision"] --> B["🧠 Memory"]
-
-    B --> C["🔍 Domain"]
-
-    C --> D["🎓 Expertise"]
-
-    D --> E["🔮 Scenarios"]
-
-    E --> F["📊 Evaluation"]
-
-    F --> G["🧩 Recommendation"]
-
-    G --> H["🔥 Break My Decision"]
-
-    H --> I["⚠️ Risks + Assumptions"]
-
-    I --> J["💡 Final Insight"]
-```
-
-The key difference is **structured reasoning orchestration**.
-
----
-
-# 🤖 Why Multi-Stage AI?
-
-FutureLens intentionally avoids putting everything into one giant prompt.
-
-Instead:
-
-```text
-Memory Node
-     ↓
-Domain Node
-     ↓
-Expertise Node
-     ↓
-Scenario Node
-     ↓
-Evaluation Node
-     ↓
-Synthesis Node
-     ↓
-Challenge Node
-```
-
-Each stage has a focused responsibility.
-
-This provides:
-
-### Better separation of concerns
-
-Each node does one job.
-
-### Better observability
-
-Individual stages can be inspected and debugged.
-
-### Better extensibility
-
-New reasoning nodes can be added without redesigning the entire application.
-
-### Better control
-
-The workflow is deterministic at the orchestration level even though individual AI outputs are probabilistic.
-
----
-
-# 🧠 Why LangGraph?
-
-LangGraph is useful for FutureLens because the application is fundamentally a **stateful reasoning workflow**.
-
-The system needs to:
-
-- Maintain shared state
-- Execute multiple reasoning stages
-- Pass information between stages
-- Build structured outputs
-- Support complex AI workflows
-- Keep the reasoning process modular
-
-LangGraph provides the graph abstraction required for this.
-
----
-
-# 🛠️ Technology Stack
-
-## Frontend
-
-| Technology | Purpose |
-|---|---|
-| React | UI |
-| Vite | Frontend tooling |
-| Axios | API communication |
-| CSS | Interface styling |
-
----
-
-## Backend
-
-| Technology | Purpose |
-|---|---|
-| Node.js | Runtime |
-| Express | REST API |
-| Mongoose | MongoDB ODM |
-| Zod | Validation |
-| CORS | Frontend/backend communication |
-
----
-
-## AI
-
-| Technology | Purpose |
-|---|---|
-| LangGraph | AI workflow orchestration |
-| LLM | Reasoning and generation |
-| Structured state | Information flow between nodes |
-
----
-
-## Database
-
-| Technology | Purpose |
-|---|---|
-| MongoDB | Decision persistence |
-| Mongoose | Database modeling |
-
----
-
-## Deployment
-
-| Service | Purpose |
-|---|---|
-| Vercel | Frontend |
-| Render | Backend |
-| MongoDB | Production database |
-
----
-
-# 📁 Project Structure
-
-```text
-FutureLens/
-│
+futureLens/
 ├── backend/
-│   │
 │   ├── src/
-│   │   │
+│   │   ├── app.js                   # Express app setup & CORS configuration
+│   │   ├── server.js                # Server entrypoint & DB connection
 │   │   ├── config/
-│   │   │   ├── database.js
-│   │   │   └── env.js
-│   │   │
+│   │   │   ├── database.js          # Mongoose MongoDB connection
+│   │   │   └── env.js               # Environment variable loader
 │   │   ├── controllers/
-│   │   │   └── decision.controller.js
-│   │   │
+│   │   │   └── decision.controller.js # Request handlers for decisions
 │   │   ├── graph/
-│   │   │   ├── nodes/
-│   │   │   │   ├── memory-retriever.node.js
-│   │   │   │   ├── domain-analyzer.node.js
-│   │   │   │   ├── expertise-analyzer.node.js
-│   │   │   │   ├── scenario-generator.node.js
-│   │   │   │   ├── scenario-evaluator.node.js
-│   │   │   │   ├── final-synthesizer.node.js
-│   │   │   │   └── decision-challenger.node.js
-│   │   │   │
-│   │   │   ├── decision.graph.js
-│   │   │   └── state.js
-│   │   │
-│   │   ├── memory/
-│   │   │
-│   │   ├── middleware/
-│   │   │   └── error.middleware.js
-│   │   │
+│   │   │   ├── decision.graph.js    # LangGraph StateGraph assembly
+│   │   │   ├── state.js             # Graph state schema definition
+│   │   │   └── nodes/               # Individual agent node definitions
+│   │   │       ├── memory-retriever.node.js
+│   │   │       ├── domain-analyzer.node.js
+│   │   │       ├── expertise-analyzer.node.js
+│   │   │       ├── scenario-generator.node.js
+│   │   │       ├── scenario-evaluator.node.js
+│   │   │       ├── final-synthesizer.node.js
+│   │   │       └── decision-challenger.node.js
 │   │   ├── models/
-│   │   │   └── decision.model.js
-│   │   │
+│   │   │   └── decision.model.js    # Mongoose Decision Schema
 │   │   ├── routes/
-│   │   │   ├── health.routes.js
-│   │   │   └── decision.routes.js
-│   │   │
-│   │   ├── services/
-│   │   │   └── decision.service.js
-│   │   │
-│   │   └── utils/
-│   │       └── validation.js
-│   │
-│   ├── tests/
-│   │
-│   └── server.js
+│   │   │   ├── decision.routes.js   # Decision CRUD endpoints
+│   │   │   └── health.routes.js     # Health check endpoint
+│   │   └── services/
+│   │       └── decision.service.js  # Business logic & graph invocation
+│   └── package.json
 │
 ├── frontend/
-│   │
 │   ├── src/
 │   │   ├── api/
+│   │   │   ├── client.js            # Axios client with auto-retry
+│   │   │   └── decisions.js         # Decision API service methods
 │   │   ├── components/
+│   │   │   ├── layout/              # AppLayout, Sidebar, Topbar
+│   │   │   ├── ui/                  # Button, Badge, LoadingState, ErrorState, EmptyState
+│   │   │   └── decisions/           # DecisionCard, RecommendationCard, ScenarioCard,
+│   │   │                            # ChallengePanel, ChangeTriggers, RiskList, NextSteps
 │   │   ├── pages/
+│   │   │   ├── Dashboard.jsx        # Intelligence overview & activity stream
+│   │   │   ├── NewDecision.jsx      # Decision intake studio
+│   │   │   ├── Decisions.jsx        # Decision archive & search repository
+│   │   │   └── DecisionDetail.jsx   # Full executive intelligence report
 │   │   ├── utils/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   └── main.jsx
-│   │
-│   ├── package.json
+│   │   │   └── scoring.js           # Scoring algorithms & date formatters
+│   │   ├── index.css                # Clean CSS design system
+│   │   └── main.jsx                 # React root & route definitions
+│   ├── index.html                   # HTML shell with Google Fonts & SEO tags
 │   └── vite.config.js
-│
-├── .gitignore
-├── package.json
-├── package-lock.json
 └── README.md
 ```
 
 ---
 
-# 🔐 Environment Variables
+## 📡 API Reference
 
-## Backend
+### Base URL
+- Local: `http://localhost:8000/api/v1`
+- Production: `https://futurelens-api.onrender.com/api/v1`
 
-Create:
+---
 
-```text
-backend/.env
-```
+### Endpoints
 
-```env
-PORT=8000
-MONGODB_URI=your_mongodb_connection_string
-GROQ_API_KEY=your_groq_api_key
+#### 1. `GET /health`
+Verifies backend service health.
+
+**Response:**
+```json
+{
+  "status": "ok",
+  "message": "FutureLens API is healthy"
+}
 ```
 
 ---
 
-## Frontend
+#### 2. `POST /decisions`
+Submits a strategic decision for multi-agent simulation and analysis.
 
-Create:
-
-```text
-frontend/.env
+**Request Body:**
+```json
+{
+  "input": "Should our early-stage SaaS startup launch an enterprise tier now?",
+  "context": "Current ARR is $18,000 growing 8% MoM. 1,200 active users, 10 months runway.",
+  "goals": [
+    "Reach $50,000 MRR within 12 months",
+    "Maintain at least 65% gross margin"
+  ],
+  "constraints": [
+    "Additional monthly operating cost capped at $15,000",
+    "Max 2 additional hires"
+  ]
+}
 ```
 
-```env
-VITE_API_BASE_URL=http://localhost:8000/api/v1
-```
-
-For production:
-
-```env
-VITE_API_BASE_URL=https://futurelens-api.onrender.com/api/v1
+**Response (`201 Created`):**
+```json
+{
+  "success": true,
+  "data": {
+    "_id": "6a88e7ff9d0d6fe5b4cf05c9",
+    "input": "Should our early-stage SaaS startup launch an enterprise tier now?",
+    "context": "Current ARR is $18,000 growing 8% MoM...",
+    "goals": ["Reach $50,000 MRR within 12 months"],
+    "constraints": ["Additional monthly operating cost capped at $15,000"],
+    "inferredDomains": ["business", "saas", "pricing"],
+    "requiredExpertise": ["financial modeling", "enterprise sales", "cloud security"],
+    "scenarios": [
+      {
+        "title": "Launch a lean AI-powered enterprise pilot program",
+        "description": "Create a minimal enterprise offering with incremental security add-ons..."
+      }
+    ],
+    "evaluation": [
+      {
+        "scenarioTitle": "Launch a lean AI-powered enterprise pilot program",
+        "goalAlignment": 8,
+        "riskLevel": 5,
+        "feasibility": 8,
+        "reasoning": "Provides early enterprise validation while staying within cost limits."
+      }
+    ],
+    "finalInsight": {
+      "recommendation": "Adopt the hybrid approach — partner with a reseller while keeping hires lean.",
+      "reasoning": "Highest score on goal alignment (9/10) with managed downside risk.",
+      "keyTradeoffs": ["Partner dependency vs. internal execution speed"],
+      "risks": ["Partner may delay enterprise rollout"],
+      "nextSteps": ["Draft a pilot agreement with performance SLAs"]
+    },
+    "challenge": {
+      "counterArguments": ["Partner dependency introduces revenue-share friction"],
+      "weakAssumptions": ["Enterprise interest is strong enough to justify a 3-month cycle"],
+      "overlookedRisks": ["Compliance add-on costs may exceed projected $15k cap"],
+      "whatWouldChangeRecommendation": ["Runway falls below 8 months"],
+      "verdict": "recommendation_holds"
+    },
+    "status": "completed",
+    "createdAt": "2026-08-22T06:33:57.000Z"
+  }
+}
 ```
 
 ---
 
-# 🚀 Local Development
+#### 3. `GET /decisions`
+Retrieves all historical decisions ordered by creation date descending.
 
-## 1. Clone
+#### 4. `GET /decisions/:id`
+Retrieves a specific decision analysis by MongoDB ObjectID.
 
+---
+
+## 💻 Local Development Setup
+
+### Prerequisites
+- **Node.js**: `v18+` or `v20+`
+- **MongoDB**: Local instance or free [MongoDB Atlas](https://www.mongodb.com/atlas) URI
+- **Groq API Key**: Free API key from [console.groq.com](https://console.groq.com/)
+
+---
+
+### 1. Clone Repository
 ```bash
-git clone https://github.com/labhamsharma1633/FutureLens.git
-```
-
-```bash
-cd FutureLens
+git clone https://github.com/labhamsharma1633/FutueLens.git
+cd FutueLens
 ```
 
 ---
 
-# 2. Install Dependencies
-
-Root:
-
-```bash
-npm install
-```
-
-Backend:
-
+### 2. Backend Setup
 ```bash
 cd backend
 npm install
 ```
 
-Frontend:
-
-```bash
-cd ../frontend
-npm install
-```
-
----
-
-# 3. Configure Environment
-
-Create the backend `.env`:
-
+Create a `.env` file in `backend/`:
 ```env
 PORT=8000
-MONGODB_URI=your_mongodb_uri
-GROQ_API_KEY=your_groq_key
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/futurelens?retryWrites=true&w=majority
+GROQ_API_KEY=gsk_your_groq_api_key_here
 ```
 
-Create the frontend `.env`:
-
-```env
-VITE_API_BASE_URL=http://localhost:8000/api/v1
-```
-
----
-
-# 4. Start Backend
-
+Start the backend development server:
 ```bash
-cd backend
 npm run dev
 ```
-
-Backend:
-
-```text
-http://localhost:8000
-```
+The backend API will run on `http://localhost:8000/api/v1`.
 
 ---
 
-# 5. Start Frontend
-
-Open another terminal:
-
+### 3. Frontend Setup
+In a new terminal window:
 ```bash
 cd frontend
+npm install
+```
+
+Create a `.env` file in `frontend/`:
+```env
+VITE_API_BASE_URL=http://localhost:8000/api/v1
+```
+
+Start the Vite development server:
+```bash
 npm run dev
 ```
-
-Frontend:
-
-```text
-http://localhost:5173
-```
+Open your browser at `http://localhost:5173`.
 
 ---
 
-# ☁️ Production Deployment
+## 🚢 Deployment
 
-FutureLens is deployed using:
+### 1. Backend (Render)
+1. Create a **Web Service** on Render connected to your GitHub repository.
+2. Set **Root Directory** to `backend`.
+3. Set **Build Command** to `npm install`.
+4. Set **Start Command** to `npm start`.
+5. Add Environment Variables:
+   - `MONGODB_URI`: Your MongoDB connection string.
+   - `GROQ_API_KEY`: Your Groq API key.
+   - `PORT`: `10000` (or leave default).
 
-```text
-                 INTERNET
-                    │
-          ┌─────────┴─────────┐
-          ▼                   ▼
-       VERCEL              RENDER
-          │                   │
-          ▼                   ▼
-      FRONTEND             BACKEND
-                              │
-                              ▼
-                           MongoDB
-```
-
----
-
-# 🌐 Frontend Deployment
-
-The React/Vite application is deployed on Vercel.
-
-Live application:
-
-https://future-lens.vercel.app
-
-Production environment variable:
-
-```env
-VITE_API_BASE_URL=https://futurelens-api.onrender.com/api/v1
-```
+### 2. Frontend (Vercel)
+1. Import the repository into Vercel.
+2. Set **Root Directory** to `frontend`.
+3. Framework Preset: **Vite**.
+4. Add Environment Variable:
+   - `VITE_API_BASE_URL`: `https://your-backend-service.onrender.com/api/v1`
 
 ---
 
-# ⚡ Backend Deployment
 
-The Express API is deployed on Render.
-
-Backend:
-
-https://futurelens-api.onrender.com
-
-API:
-
-```text
-https://futurelens-api.onrender.com/api/v1
-```
-
----
-
-# 🔄 Production Request Flow
-
-```text
-User
- │
- ▼
-https://future-lens.vercel.app
- │
- │ HTTPS
- ▼
-https://futurelens-api.onrender.com
- │
- ▼
-Express
- │
- ▼
-Decision Service
- │
- ▼
-LangGraph
- │
- ▼
-LLM
- │
- ▼
-MongoDB
- │
- ▼
-Decision Result
- │
- ▼
-Vercel Frontend
-```
-
----
-
-# 🛡️ Error Handling
-
-FutureLens uses centralized backend error handling.
-
-The backend handles:
-
-### 404 Routes
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "NOT_FOUND",
-    "message": "Route not found"
-  }
-}
-```
-
-### Validation Errors
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Invalid request data"
-  }
-}
-```
-
-### Internal Errors
-
-```json
-{
-  "success": false,
-  "error": {
-    "code": "INTERNAL_SERVER_ERROR",
-    "message": "Something went wrong"
-  }
-}
-```
-
-The frontend also normalizes backend responses and provides user-friendly network and timeout errors.
-
----
-
-# 🔒 Security
-
-Secrets are never intended to be stored inside source code.
-
-Environment variables are used for:
-
-```text
-MongoDB credentials
-LLM API keys
-Production configuration
-```
-
-`.env` files should not be committed to GitHub.
-
-Recommended `.gitignore` entries:
-
-```text
-.env
-.env.local
-node_modules
-dist
-```
-
----
-
-# 🧪 Testing
-
-The backend contains tests for the decision workflow.
-
-Example:
-
-```bash
-node backend/tests/decision-graph.test.js
-```
-
-Testing focuses on ensuring that the graph can process a decision and produce the expected structured state.
-
----
-
-# ⚠️ Limitations
-
-FutureLens is a **decision-support system**, not a prediction engine.
-
-Important limitations:
-
-### AI uncertainty
-
-LLM-generated scenarios may contain incorrect assumptions.
-
-### Limited evidence
-
-The quality of an analysis depends on the information provided to the system.
-
-### Scenario uncertainty
-
-Generated scenarios represent plausible possibilities rather than guaranteed outcomes.
-
-### No guaranteed causality
-
-The system cannot prove that a specific decision will cause a specific future.
-
-Therefore, FutureLens should support human decision-making rather than replace human judgment.
-
----
-
-# 🚀 Future Scope
-
-FutureLens can evolve into a much deeper decision simulation platform.
-
-## 1. Dynamic Stakeholder Agents
-
-Introduce explicit stakeholder agents such as:
-
-```text
-Customer Agent
-Finance Agent
-Competitor Agent
-Operations Agent
-Security Agent
-Marketing Agent
-Risk Agent
-```
-
-These agents could actively disagree and negotiate.
-
----
-
-## 2. External Evidence
-
-Future versions can connect the reasoning workflow to:
-
-```text
-Web search
-Company documents
-Reports
-Historical data
-Market data
-Internal knowledge bases
-```
-
-This would allow scenarios to be grounded in external evidence.
-
----
-
-## 3. RAG
-
-Decision-specific documents could be indexed and retrieved during analysis.
-
-```text
-Documents
-    ↓
-Embeddings
-    ↓
-Vector Search
-    ↓
-Relevant Evidence
-    ↓
-Decision Graph
-```
-
----
-
-## 4. What-If Branching
-
-Users could modify a decision after seeing the result.
-
-Example:
-
-```text
-₹499 → ₹799
-```
-
-Then:
-
-```text
-₹499 → ₹699
-```
-
-Then:
-
-```text
-₹499 → ₹599
-```
-
-FutureLens could compare:
-
-```text
-             ₹599       ₹699       ₹799
-
-Revenue       🟡         🟢         🟢
-Risk          🟢         🟡         🔴
-Retention     🟢         🟢         🟡
-Margin        🟡         🟢         🟢
-```
-
----
-
-## 5. Outcome Tracking
-
-FutureLens could eventually compare:
-
-```text
-Predicted Scenario
-        ↓
-Actual Outcome
-        ↓
-Prediction Accuracy
-```
-
-This would allow the system to learn which assumptions historically proved reliable.
-
----
-
-## 6. Real-Time Agent Activity
-
-A future interface could show:
-
-```text
-🟢 Memory Agent
-   Retrieving related decisions...
-
-🔵 Domain Agent
-   Identified Finance + Pricing...
-
-🟡 Scenario Agent
-   Generating alternative futures...
-
-🟣 Critic Agent
-   Challenging recommendation...
-
-🟢 Final Agent
-   Preparing decision insight...
-```
-
----
-
-# 🏆 Hackathon Demo Flow
-
-The recommended live demo is:
-
-## Step 1
-
-Open:
-
-```text
-https://future-lens.vercel.app
-```
-
----
-
-## Step 2
-
-Click:
-
-```text
-+ Stress-Test Decision
-```
-
----
-
-## Step 3
-
-Enter:
-
-```text
-Should we increase our SaaS price
-from ₹499 to ₹799?
-```
-
----
-
-## Step 4
-
-Add context:
-
-```text
-We currently have 1200 active customers.
-Our highest-value customers have low price sensitivity,
-but smaller customers are more price conscious.
-```
-
----
-
-## Step 5
-
-Add goals:
-
-```text
-Increase recurring revenue
-Maintain customer retention
-Improve margins
-```
-
----
-
-## Step 6
-
-Add constraints:
-
-```text
-Avoid significant churn
-Maintain customer satisfaction
-Do not disrupt existing contracts
-```
-
----
-
-## Step 7
-
-Click:
-
-```text
-Stress-Test This Decision
-```
-
----
-
-## Step 8
-
-Explain the pipeline to the judges:
-
-```text
-User Decision
-      ↓
-Memory
-      ↓
-Domain Analysis
-      ↓
-Expertise
-      ↓
-Scenario Simulation
-      ↓
-Evaluation
-      ↓
-Recommendation
-      ↓
-🔥 Break My Decision
-      ↓
-Final Insight
-```
-
----
-
-# 🎤 How to Explain FutureLens in 30 Seconds
-
-> **FutureLens is an AI Decision Intelligence platform. Instead of simply asking an LLM whether a decision is good or bad, we turn the decision into a structured LangGraph workflow. The system retrieves relevant decision memory, identifies domains and expertise, generates multiple plausible scenarios, evaluates their trade-offs, synthesizes a recommendation, and then uses an adversarial Decision Challenger to actively try to break that recommendation. The goal isn't to predict the future — it's to expose risks and assumptions before the decision becomes expensive.**
-
----
-
-# 💥 What Makes It Hackathon-Worthy?
-
-FutureLens is not simply:
-
-```text
-Prompt → LLM → Response
-```
-
-The project demonstrates:
-
-```text
-                    USER
-                     │
-                     ▼
-                STRUCTURED
-                 DECISION
-                     │
-                     ▼
-              STATEFUL GRAPH
-                     │
-        ┌────────────┼────────────┐
-        ▼            ▼            ▼
-      MEMORY       DOMAIN      EXPERTISE
-        │            │            │
-        └────────────┼────────────┘
-                     ▼
-                SCENARIOS
-                     │
-                     ▼
-                EVALUATION
-                     │
-                     ▼
-               SYNTHESIS
-                     │
-                     ▼
-             🔥 ADVERSARIAL
-                CHALLENGE
-                     │
-                     ▼
-              FINAL INSIGHT
-```
-
-The interesting part is the **orchestration and reasoning process**, not simply the use of an LLM.
-
----
-
-# 🧭 Design Philosophy
-
-FutureLens follows three principles.
-
-## 1. Don't Predict
-
-Generate plausible futures instead of pretending to know the future.
-
-## 2. Don't Blindly Recommend
-
-Every recommendation should be challengeable.
-
-## 3. Expose Uncertainty
-
-Surface:
-
-```text
-Risks
-Assumptions
-Trade-offs
-Failure modes
-Change triggers
-```
-
-rather than hiding uncertainty behind a confident answer.
-
----
-
-# 📌 Key Takeaway
-
-FutureLens transforms decision-making from:
-
-```text
-"What should I do?"
-```
-
-into:
-
-```text
-"What could happen?"
-
-"What are the alternatives?"
-
-"What assumptions are we making?"
-
-"What could go wrong?"
-
-"What would make us change our mind?"
-```
-
-That is the core idea behind FutureLens.
-
----
-
-# 👨‍💻 Project
-
-**FutureLens — AI Decision Intelligence**
-
-Built with:
-
-```text
-React
-Node.js
-Express
-LangGraph
-LLM
-MongoDB
-Vercel
-Render
-```
-
----
-
-# 🔗 Links
-
-### 🚀 Live Application
-
-https://future-lens.vercel.app
-
-### 💻 GitHub Repository
-
-https://github.com/labhamsharma1633/FutureLens
-
-### ⚡ Backend API
-
-https://futurelens-api.onrender.com
-
----
-
-# ⭐ Support
-
-If you find FutureLens interesting, consider giving the repository a ⭐.
-
-<p align="center">
-
-### 🔮 FutureLens
-
-**Don't predict the future. Stress-test it.**
-
-</p>
