@@ -48,7 +48,7 @@ FutureLens approaches the problem differently.
 
 A decision passes through a structured AI reasoning pipeline:
 
-```text
+
                     USER DECISION
                           │
                           ▼
@@ -474,7 +474,7 @@ Plausible future scenarios based on the provided decision, context, goals, const
 
 Every recommendation should therefore be treated as decision support, not certainty.
 
-🧪 Testing
+Testing
 
 Backend graph tests are located in:
 
@@ -483,7 +483,7 @@ backend/tests/
 Example:
 
 node backend/tests/decision-graph.test.js
-🏆 Why FutureLens?
+Why FutureLens?
 
 Traditional AI:
 
@@ -519,7 +519,7 @@ The goal is simple:
 
 Don't just ask AI what you should do. Ask AI to challenge the decision before you make it.
 
-🚀 Future Roadmap
+Future Roadmap
 
 FutureLens can evolve into a deeper AI simulation environment with:
 
@@ -535,6 +535,6 @@ FutureLens can evolve into a deeper AI simulation environment with:
  Outcome tracking against previous predictions
  Human-in-the-loop approval
  Observability and evaluation dashboards
-👨‍💻 Built For
+Built For
 
 FutureLens was built as a hackathon project exploring how multi-stage AI reasoning and agent orchestration can improve decision-making under uncertainty.
