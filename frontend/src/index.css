@@ -646,6 +646,14 @@ h1, h2, h3, h4 {
   background: rgba(248, 113, 113, 0.03);
 }
 
+.state-box-coldstart {
+  border-color: var(--warning-border);
+  background:
+    radial-gradient(400px 200px at 50% 0%, rgba(251, 191, 36, 0.08), transparent 70%),
+    rgba(255, 255, 255, 0.015);
+  box-shadow: 0 0 30px rgba(251, 191, 36, 0.08);
+}
+
 .state-icon {
   margin: 0 auto 16px;
   width: 52px;
@@ -664,6 +672,36 @@ h1, h2, h3, h4 {
   color: var(--danger);
 }
 
+.state-icon-warning {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+  color: var(--warning);
+  animation: pulseSpin 3s ease-in-out infinite;
+}
+
+@keyframes pulseSpin {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.08) rotate(180deg); }
+}
+
+.coldstart-hint {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: var(--r-full);
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  font-size: 13px;
+  color: var(--warning);
+}
+
+.coldstart-timer {
+  font-family: var(--sans);
+  font-size: 13px;
+}
+
 .state-title {
   color: var(--text-h);
   font-size: 17px;
@@ -676,6 +714,7 @@ h1, h2, h3, h4 {
   color: var(--text-dim);
   max-width: 480px;
   margin: 0 auto;
+  line-height: 1.55;
 }
 
 .state-action {

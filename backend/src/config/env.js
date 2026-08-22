@@ -13,4 +13,5 @@ export const env = {
     PORT: process.env.PORT || 8000,
     MONGODB_URI: process.env.MONGODB_URI,
     GROQ_API_KEY: process.env.GROQ_API_KEY,
+    
 };

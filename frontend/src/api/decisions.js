@@ -4,7 +4,7 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api
 
 const client = axios.create({
   baseURL: BASE_URL,
-  timeout: 60_000,
+  timeout: 120_000,
   headers: { 'Content-Type': 'application/json' },
 })
 
@@ -26,22 +26,57 @@ async function request(promise) {
   } catch (err) {
     if (err.response) {
       const body = err.response.data
-      const msg = body?.error?.message || `Request failed (${err.response.status})`
+      const status = err.response.status
+      const msg =
+        body?.error?.message ||
+        (status === 502 || status === 503
+          ? 'The backend server is currently spinning up. Please wait a moment.'
+          : `Request failed (${status})`)
       const e = new Error(msg, { cause: err })
-      e.status = err.response.status
+      e.status = status
       e.code = body?.error?.code
       throw e
     }
     if (err.code === 'ECONNABORTED') {
-      const e = new Error('Request timed out. The analysis is taking longer than expected.', { cause: err })
+      const e = new Error(
+        'Request timed out. The AI analysis or server cold-start is taking longer than expected.',
+        { cause: err }
+      )
       throw e
     }
     if (!err.status) {
-      const e = new Error('Network error. Is the backend running on ' + BASE_URL + '?', { cause: err })
+      const isRender = BASE_URL.includes('onrender.com')
+      const msg = isRender
+        ? `Network error reaching ${BASE_URL}. The Render free-tier backend is likely waking up from sleep mode.`
+        : `Network error. Is the backend running on ${BASE_URL}?`
+      const e = new Error(msg, { cause: err })
       throw e
     }
     throw err
   }
+}
+
+/**
+ * Helper to retry idempotent GET requests up to `retries` times
+ * with incremental delay to smooth over Render cold starts.
+ */
+async function getWithRetry(url, retries = 2, delayMs = 3000) {
+  let lastErr
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      return await request(client.get(url))
+    } catch (err) {
+      lastErr = err
+      // Do not retry 4xx errors (client errors)
+      if (err.status && err.status >= 400 && err.status < 500) {
+        throw err
+      }
+      if (attempt < retries) {
+        await new Promise((resolve) => setTimeout(resolve, delayMs * (attempt + 1)))
+      }
+    }
+  }
+  throw lastErr
 }
 
 export function createDecision(payload) {
@@ -50,11 +85,11 @@ export function createDecision(payload) {
 }
 
 export function getDecisions() {
-  return request(client.get('/decisions'))
+  return getWithRetry('/decisions', 2, 2500)
 }
 
 export function getDecisionById(id) {
-  return request(client.get(`/decisions/${encodeURIComponent(id)}`))
+  return getWithRetry(`/decisions/${encodeURIComponent(id)}`, 2, 2500)
 }
 
 export { BASE_URL }
