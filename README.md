@@ -14,7 +14,7 @@ The goal is not to predict one certain future.
 
 The goal is to generate and compare **plausible futures**, identify hidden assumptions, challenge recommendations, and help users make more informed decisions.
 
----
+
 
 ## 🚀 The Problem
 
@@ -42,7 +42,7 @@ Important decisions involve:
 
 FutureLens approaches the problem differently.
 
----
+
 
 # 🧠 How FutureLens Works
 
